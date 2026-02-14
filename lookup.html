@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Great Parliamentary Lookup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1a1a2e;
+            background: #f8f9fc;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        nav .brand {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1a1a2e;
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+        nav .links {
+            display: flex;
+            gap: 1.5rem;
+            margin-left: auto;
+        }
+        nav .links a {
+            color: #64748b;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        nav .links a:hover { color: #1a1a2e; }
+
+        /* Header */
+        .page-header {
+            padding: 7rem 2rem 2rem;
+            text-align: center;
+        }
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.3rem;
+        }
+        .page-header p {
+            color: #64748b;
+            font-size: 1.05rem;
+        }
+
+        /* Search */
+        .search-area {
+            max-width: 600px;
+            margin: 1.5rem auto 0;
+            padding: 0 2rem;
+        }
+        .search-area input[type="text"] {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            outline: none;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-inputs input[type="text"]:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+        .filter-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .filter-row .divider {
+            width: 1px;
+            height: 20px;
+            background: #e2e8f0;
+            margin: 0 0.25rem;
+        }
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .filters button {
+            padding: 0.4rem 1.1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filters button:hover {
+            border-color: #cbd5e1;
+            color: #1a1a2e;
+        }
+        .filters button.active {
+            background: #1a1a2e;
+            color: white;
+            border-color: #1a1a2e;
+        }
+        .checkbox-filter {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #64748b;
+            user-select: none;
+        }
+        .checkbox-filter input {
+            accent-color: #1a1a2e;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+        .policy-select {
+            padding: 0.4rem 0.8rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            border-radius: 100px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+            padding-right: 1.8rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.6rem center;
+        }
+        .policy-select:focus {
+            border-color: #6366f1;
+        }
+        .policy-select.active-filter {
+            background-color: #1a1a2e;
+            color: white;
+            border-color: #1a1a2e;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        }
+
+        .status-msg {
+            text-align: center;
+            margin: 1.5rem 0 0.5rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Results */
+        .results {
+            max-width: 700px;
+            margin: 1rem auto;
+            padding: 0 2rem;
+            display: grid;
+            gap: 0.75rem;
+        }
+        .card {
+            display: flex;
+            gap: 1.2rem;
+            background: white;
+            border-radius: 14px;
+            padding: 1.2rem 1.4rem;
+            border: 1px solid rgba(0,0,0,0.05);
+            align-items: center;
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            transform: translateY(-1px);
+        }
+        .card img {
+            width: 64px;
+            height: 64px;
+            border-radius: 14px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: #f1f5f9;
+        }
+        .card-body { flex: 1; min-width: 0; }
+        .card-body h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.25rem;
+        }
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-bottom: 0.3rem;
+            align-items: center;
+        }
+        .party-badge {
+            display: inline-block;
+            padding: 0.15rem 0.65rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 0.15rem 0.65rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .role-badge.loading {
+            background: #f8f9fc;
+            color: #cbd5e1;
+        }
+        .card-meta {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .card-meta span + span::before {
+            content: " \00b7 ";
+        }
+        .status-former {
+            opacity: 0.55;
+        }
+
+        /* Pagination */
+        .pagination {
+            max-width: 700px;
+            margin: 1.5rem auto 3rem;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .pagination button {
+            padding: 0.45rem 1.1rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            color: #1a1a2e;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pagination button:hover {
+            background: #1a1a2e;
+            color: white;
+            border-color: #1a1a2e;
+        }
+        .pagination button:disabled {
+            opacity: 0.35;
+            cursor: default;
+            background: white;
+            color: #1a1a2e;
+            border-color: #e2e8f0;
+        }
+        .pagination .page-info {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        @media (max-width: 600px) {
+            .page-header h1 { font-size: 1.8rem; }
+            .card { flex-direction: column; text-align: center; }
+            .card img { width: 56px; height: 56px; }
+            .badges { justify-content: center; }
+            nav { padding: 0.8rem 1.2rem; }
+            nav .brand { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="lookup.html" class="brand">Parliamentary Lookup</a>
+    </nav>
+
+    <div class="page-header">
+        <h1>The Great Parliamentary Lookup</h1>
+        <p>Search for any UK Parliament member &mdash; Commons or Lords</p>
+    </div>
+
+    <div class="search-area">
+        <input type="text" id="search-name" placeholder="Search by name..." autocomplete="off">
+        <div class="filter-row">
+            <div class="filters" id="house-filters">
+                <button class="active" data-house="0">All</button>
+                <button data-house="1">Commons</button>
+                <button data-house="2">Lords</button>
+            </div>
+            <div class="divider"></div>
+            <label class="checkbox-filter">
+                <input type="checkbox" id="current-only"> Current only
+            </label>
+            <div class="divider"></div>
+            <select class="policy-select" id="policy-filter">
+                <option value="">Policy interest...</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="status" class="status-msg">Type a name to begin searching.</div>
+    <div id="results" class="results"></div>
+    <div id="pagination" class="pagination"></div>
+
+    <footer>Powered by the <a href="https://members-api.parliament.uk/" style="color:#64748b">UK Parliament Members API</a></footer>
+
+    <script>
+        const API = 'https://members-api.parliament.uk/api';
+        const PAGE_SIZE = 20;
+        let debounceTimer = null;
+        let currentHouse = 0;
+        let currentPolicyId = '';
+        let currentSkip = 0;
+        let searchGeneration = 0; // guard against stale responses
+
+        const nameInput = document.getElementById('search-name');
+        const resultsDiv = document.getElementById('results');
+        const statusDiv = document.getElementById('status');
+        const paginationDiv = document.getElementById('pagination');
+        const filterButtons = document.querySelectorAll('#house-filters button');
+        const currentOnlyCheckbox = document.getElementById('current-only');
+        const policySelect = document.getElementById('policy-filter');
+
+        // Load policy interests
+        fetch(`${API}/Reference/PolicyInterests`)
+            .then(r => r.json())
+            .then(policies => {
+                policies.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.description;
+                    policySelect.appendChild(opt);
+                });
+            })
+            .catch(() => {});
+
+        // House filter buttons
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentHouse = parseInt(btn.dataset.house);
+                currentSkip = 0;
+                doSearch();
+            });
+        });
+
+        // Current members only checkbox
+        currentOnlyCheckbox.addEventListener('change', () => {
+            currentSkip = 0;
+            doSearch();
+        });
+
+        // Policy select
+        policySelect.addEventListener('change', () => {
+            currentPolicyId = policySelect.value;
+            policySelect.classList.toggle('active-filter', !!currentPolicyId);
+            currentSkip = 0;
+            doSearch();
+        });
+
+        // Debounced search input
+        nameInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentSkip = 0;
+                doSearch();
+            }, 300);
+        });
+
+        async function doSearch() {
+            const name = nameInput.value.trim();
+            const gen = ++searchGeneration;
+
+            if (!name && !currentPolicyId) {
+                resultsDiv.innerHTML = '';
+                paginationDiv.innerHTML = '';
+                statusDiv.textContent = 'Type a name to begin searching.';
+                return;
+            }
+
+            statusDiv.textContent = 'Searching...';
+            resultsDiv.innerHTML = '';
+            paginationDiv.innerHTML = '';
+
+            let url = `${API}/Members/Search?skip=${currentSkip}&take=${PAGE_SIZE}`;
+            if (name) url += `&Name=${encodeURIComponent(name)}`;
+            if (currentHouse > 0) url += `&House=${currentHouse}`;
+            if (currentOnlyCheckbox.checked) url += `&IsCurrentMember=true`;
+            if (currentPolicyId) url += `&PolicyInterestId=${currentPolicyId}`;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`API error: ${res.status}`);
+                const data = await res.json();
+
+                if (gen !== searchGeneration) return;
+
+                const items = data.items || [];
+                const totalResults = data.totalResults || 0;
+
+                if (items.length === 0) {
+                    statusDiv.textContent = 'No members found.';
+                    return;
+                }
+
+                statusDiv.textContent = `${totalResults} result${totalResults !== 1 ? 's' : ''} found.`;
+                renderResults(items, gen);
+                renderPagination(totalResults);
+            } catch (err) {
+                if (gen !== searchGeneration) return;
+                statusDiv.textContent = 'Something went wrong. Please try again.';
+                console.error(err);
+            }
+        }
+
+        function renderResults(items, gen) {
+            resultsDiv.innerHTML = items.map(item => {
+                const m = item.value;
+                const party = m.latestParty || {};
+                const bg = party.backgroundColour ? `#${party.backgroundColour}` : '#888';
+                const fg = party.foregroundColour ? `#${party.foregroundColour}` : '#fff';
+                const house = m.latestHouseMembership?.house === 1 ? 'Commons' : 'Lords';
+                const constituency = m.latestHouseMembership?.membershipFrom || '';
+                const isCurrent = m.latestHouseMembership?.membershipStatus?.statusIsActive;
+                const statusLabel = isCurrent ? 'Current Member' : 'Former Member';
+                const thumbnail = m.thumbnailUrl || '';
+
+                return `
+                    <div class="card${isCurrent ? '' : ' status-former'}" data-member-id="${m.id}">
+                        <img src="${escapeHtml(thumbnail)}" alt="" loading="lazy"
+                             onerror="this.style.visibility='hidden'">
+                        <div class="card-body">
+                            <h3>${escapeHtml(m.nameDisplayAs || m.nameFullTitle || '')}</h3>
+                            <div class="badges">
+                                <span class="party-badge" style="background:${bg};color:${fg}">
+                                    ${escapeHtml(party.name || 'Independent')}
+                                </span>
+                                <span class="role-badge loading" id="role-${m.id}"></span>
+                            </div>
+                            <div class="card-meta">
+                                <span>${escapeHtml(house)}</span>
+                                ${constituency && house === 'Commons' ? `<span>${escapeHtml(constituency)}</span>` : ''}
+                                <span>${escapeHtml(statusLabel)}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            // Fetch roles for each member in parallel
+            items.forEach(item => {
+                const id = item.value.id;
+                fetchRole(id, gen);
+            });
+        }
+
+        async function fetchRole(memberId, gen) {
+            const el = document.getElementById(`role-${memberId}`);
+            if (!el) return;
+
+            try {
+                const res = await fetch(`${API}/Members/${memberId}/Biography`);
+                if (!res.ok) throw new Error('Bio fetch failed');
+                const data = await res.json();
+
+                if (gen !== searchGeneration) return;
+
+                const role = extractRole(data.value);
+                if (role) {
+                    el.textContent = role;
+                    el.classList.remove('loading');
+                } else {
+                    el.remove();
+                }
+            } catch {
+                el.remove();
+            }
+        }
+
+        function extractRole(bio) {
+            if (!bio) return null;
+
+            // Current government post
+            const govPost = (bio.governmentPosts || []).find(p => !p.endDate);
+            if (govPost) return shortenRole(govPost.name);
+
+            // Current opposition post
+            const oppPost = (bio.oppositionPosts || []).find(p => !p.endDate);
+            if (oppPost) return shortenRole(oppPost.name);
+
+            // Current other posts (e.g. party leader)
+            const otherPost = (bio.otherPosts || []).find(p => !p.endDate);
+            if (otherPost) return shortenRole(otherPost.name);
+
+            // Current committee membership
+            const committee = (bio.committeeMemberships || []).find(p => !p.endDate);
+            if (committee) return shortenRole(committee.name);
+
+            // Fall back to most recent past role
+            const allPast = [
+                ...(bio.governmentPosts || []),
+                ...(bio.oppositionPosts || []),
+                ...(bio.otherPosts || [])
+            ].filter(p => p.endDate).sort((a, b) => b.endDate.localeCompare(a.endDate));
+
+            if (allPast.length > 0) return 'Fmr ' + shortenRole(allPast[0].name);
+
+            return null;
+        }
+
+        function shortenRole(name) {
+            if (!name) return '';
+            // Trim common verbose prefixes
+            return name
+                .replace(/^The\s+/i, '')
+                .replace(/^Parliamentary\s+/i, 'Parl. ')
+                .replace(/^Shadow\s+/i, 'Shadow ')
+                .replace(/Secretary of State for\s+/i, 'SoS ')
+                .replace(/Minister of State\s+/i, 'Minister ')
+                .replace(/Under-Secretary of State\s+/i, 'U-SoS ');
+        }
+
+        function renderPagination(total) {
+            if (total <= PAGE_SIZE) {
+                paginationDiv.innerHTML = '';
+                return;
+            }
+
+            const page = Math.floor(currentSkip / PAGE_SIZE) + 1;
+            const totalPages = Math.ceil(total / PAGE_SIZE);
+
+            paginationDiv.innerHTML = `
+                <button id="prevPage" ${page <= 1 ? 'disabled' : ''}>&#8592; Previous</button>
+                <span class="page-info">Page ${page} of ${totalPages}</span>
+                <button id="nextPage" ${page >= totalPages ? 'disabled' : ''}>Next &#8594;</button>
+            `;
+
+            document.getElementById('prevPage')?.addEventListener('click', () => {
+                currentSkip = Math.max(0, currentSkip - PAGE_SIZE);
+                doSearch();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            document.getElementById('nextPage')?.addEventListener('click', () => {
+                currentSkip += PAGE_SIZE;
+                doSearch();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
